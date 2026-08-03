@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开源项目日报 · 2026-08-03</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #14201c;
+      --muted: #4a5c54;
+      --line: rgba(20, 32, 28, 0.12);
+      --bg0: #e8f2ec;
+      --bg1: #f7faf7;
+      --accent: #0f6b4c;
+      --accent-soft: #d6efe4;
+      --warm: #c45c26;
+      --surface: rgba(255, 255, 255, 0.72);
+      --shadow: 0 18px 50px rgba(20, 32, 28, 0.08);
+      --radius: 18px;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-body);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #cfe8d9 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #f3e2d0 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 40%, #eef5f0);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .banner {
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(10px);
+      padding: 0.7rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .wrap {
+      width: min(1080px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 4rem;
+    }
+
+    .hero {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+      animation: rise 0.7s ease both;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .lede {
+      max-width: 42rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .meta strong { color: var(--ink); font-weight: 600; }
+
+    nav.cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.5rem 0 2rem;
+      animation: rise 0.8s ease 0.08s both;
+    }
+
+    nav.cats a {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    nav.cats a:hover {
+      background: var(--accent-soft);
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+
+    section.cat {
+      margin-bottom: 2.5rem;
+      animation: rise 0.75s ease both;
+    }
+
+    section.cat:nth-child(3) { animation-delay: 0.05s; }
+    section.cat:nth-child(4) { animation-delay: 0.1s; }
+    section.cat:nth-child(5) { animation-delay: 0.15s; }
+    section.cat:nth-child(6) { animation-delay: 0.2s; }
+    section.cat:nth-child(7) { animation-delay: 0.25s; }
+
+    .cat h2 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      margin: 0 0 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .list { display: grid; gap: 1rem; }
+
+    article.project {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem 1.25rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, border-color 0.25s;
+    }
+
+    article.project:hover {
+      transform: translateY(-2px);
+      border-color: rgba(15, 107, 76, 0.28);
+    }
+
+    article.project h3 {
+      margin: 0 0 0.35rem;
+      font-size: 1.12rem;
+    }
+
+    article.project h3 a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    article.project h3 a:hover {
+      color: var(--accent);
+      border-bottom-color: currentColor;
+    }
+
+    .stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--warm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .blurb { margin: 0 0 0.55rem; }
+    .why {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .why b { color: var(--ink); font-weight: 600; }
+
+    .trend {
+      margin-top: 2.5rem;
+      padding: 1.4rem 1.5rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #123d2e, #1f6b4d 55%, #3a8f68);
+      color: #f4fff8;
+      box-shadow: var(--shadow);
+      animation: rise 0.85s ease 0.2s both;
+    }
+
+    .trend h2 {
+      font-family: var(--font-display);
+      margin: 0 0 0.75rem;
+      font-size: 1.4rem;
+    }
+
+    .trend p { margin: 0; opacity: 0.94; }
+
+    footer {
+      margin-top: 2.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    footer a { color: var(--accent); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 1.25rem, 1080px); padding-top: 1.5rem; }
+      article.project { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    浏览器预览为 UI/流程模拟，完整能力（登录、后端、真机 API 等）需用正式运行环境。本页展示的是策展日报静态内容。
+  </div>
+
+  <div class="wrap">
+    <header class="hero">
+      <p class="brand">开源<span>策展</span></p>
+      <p class="lede">每日精选 Agent、人工智能、PPT、网站搭建与视频学习方向的优质 GitHub 项目。</p>
+      <div class="meta">
+        <span><strong>日期</strong> 2026-08-03</span>
+        <span><strong>项目数</strong> 15</span>
+        <span><strong>完整 Markdown</strong> <a href="../recommendations/2026-08-03.md">recommendations/2026-08-03.md</a></span>
+      </div>
+    </header>
+
+    <nav class="cats" aria-label="方向导航">
+      <a href="#agent">Agent</a>
+      <a href="#ai">人工智能</a>
+      <a href="#ppt">PPT / 演示</a>
+      <a href="#web">网站搭建</a>
+      <a href="#video">视频学习</a>
+      <a href="#trend">趋势观察</a>
+    </nav>
+
+    <section class="cat" id="agent">
+      <h2>1. Agent</h2>
+      <div class="list">
+        <article class="project">
+          <h3><a href="https://github.com/OpenHands/OpenHands" target="_blank" rel="noopener">OpenHands/OpenHands</a></h3>
+          <div class="stars">⭐ 82,943</div>
+          <p class="blurb">开源 AI 驱动开发 Agent，可在沙箱中自主完成软件工程任务。</p>
+          <p class="why"><b>推荐理由：</b>适合希望自托管、可扩展 coding Agent 的开发者与平台团队。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/crewAIInc/crewAI" target="_blank" rel="noopener">crewAIInc/crewAI</a></h3>
+          <div class="stars">⭐ 56,542</div>
+          <p class="blurb">角色扮演与协作式多 Agent 编排框架。</p>
+          <p class="why"><b>推荐理由：</b>降低 multi-agent 协作门槛，适合业务流程与内容流水线自动化。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/bytedance/deer-flow" target="_blank" rel="noopener">bytedance/deer-flow</a></h3>
+          <div class="stars">⭐ 79,049</div>
+          <p class="blurb">长程 SuperAgent harness：沙箱、记忆、工具、子 Agent 与消息网关。</p>
+          <p class="why"><b>推荐理由：</b>面向分钟到小时级任务，适合研究 Agent 基础设施的团队。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cat" id="ai">
+      <h2>2. 人工智能</h2>
+      <div class="list">
+        <article class="project">
+          <h3><a href="https://github.com/langgenius/dify" target="_blank" rel="noopener">langgenius/dify</a></h3>
+          <div class="stars">⭐ 151,154</div>
+          <p class="blurb">可视化构建 Agent 工作流与 RAG 管线的一站式平台。</p>
+          <p class="why"><b>推荐理由：</b>适合企业知识库、客服与内部助手从原型到生产落地。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener">infiniflow/ragflow</a></h3>
+          <div class="stars">⭐ 86,675</div>
+          <p class="blurb">开源 RAG 引擎，融合检索增强与 Agent 上下文能力。</p>
+          <p class="why"><b>推荐理由：</b>适合复杂文档解析与生产级知识问答。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/hiyouga/LlamaFactory" target="_blank" rel="noopener">hiyouga/LlamaFactory</a></h3>
+          <div class="stars">⭐ 73,703</div>
+          <p class="blurb">统一高效微调 100+ LLM / VLM 的工具链。</p>
+          <p class="why"><b>推荐理由：</b>适合多模型微调实验的算法工程师与研究团队。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cat" id="ppt">
+      <h2>3. PPT / 演示文稿</h2>
+      <div class="list">
+        <article class="project">
+          <h3><a href="https://github.com/slidevjs/slidev" target="_blank" rel="noopener">slidevjs/slidev</a></h3>
+          <div class="stars">⭐ 47,944</div>
+          <p class="blurb">面向开发者的 Markdown / Vue 网页演示框架。</p>
+          <p class="why"><b>推荐理由：</b>适合技术分享与版本化管理 slides。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/hugohe3/ppt-master" target="_blank" rel="noopener">hugohe3/ppt-master</a></h3>
+          <div class="stars">⭐ 42,650</div>
+          <p class="blurb">AI 将文档/主题生成为原生可编辑 PowerPoint。</p>
+          <p class="why"><b>推荐理由：</b>适合商务汇报与需要标准 .pptx 的交付场景。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/marp-team/marp" target="_blank" rel="noopener">marp-team/marp</a></h3>
+          <div class="stars">⭐ 12,281</div>
+          <p class="blurb">Markdown 演示生态，可导出 HTML / PDF / PPTX。</p>
+          <p class="why"><b>推荐理由：</b>轻量可脚本化，适合讲义批量生成与 CI 集成。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cat" id="web">
+      <h2>4. 网站搭建</h2>
+      <div class="list">
+        <article class="project">
+          <h3><a href="https://github.com/withastro/astro" target="_blank" rel="noopener">withastro/astro</a></h3>
+          <div class="stars">⭐ 61,487</div>
+          <p class="blurb">内容驱动站点框架，默认少 JS、性能优秀。</p>
+          <p class="why"><b>推荐理由：</b>适合落地页、文档站与营销站。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/strapi/strapi" target="_blank" rel="noopener">strapi/strapi</a></h3>
+          <div class="stars">⭐ 72,777</div>
+          <p class="blurb">主流开源 Headless CMS，开发者优先、可完全定制。</p>
+          <p class="why"><b>推荐理由：</b>适合自托管内容后台与多端分发。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/payloadcms/payload" target="_blank" rel="noopener">payloadcms/payload</a></h3>
+          <div class="stars">⭐ 43,942</div>
+          <p class="blurb">基于 Next.js 的全栈 Headless CMS / 应用框架。</p>
+          <p class="why"><b>推荐理由：</b>适合在 Next.js 生态内快速建站与后台。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cat" id="video">
+      <h2>5. 视频学习资源</h2>
+      <div class="list">
+        <article class="project">
+          <h3><a href="https://github.com/microsoft/ai-agents-for-beginners" target="_blank" rel="noopener">microsoft/ai-agents-for-beginners</a></h3>
+          <div class="stars">⭐ 71,028</div>
+          <p class="blurb">微软 18 课 AI Agent 入门课程与实践材料。</p>
+          <p class="why"><b>推荐理由：</b>适合系统学习 Agent 构建的开发者与学生。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/remotion-dev/remotion" target="_blank" rel="noopener">remotion-dev/remotion</a></h3>
+          <div class="stars">⭐ 55,352</div>
+          <p class="blurb">用 React 程序化制作视频的开源框架。</p>
+          <p class="why"><b>推荐理由：</b>适合学习「代码生成视频」的前端与内容工具开发者。</p>
+        </article>
+        <article class="project">
+          <h3><a href="https://github.com/calesthio/OpenMontage" target="_blank" rel="noopener">calesthio/OpenMontage</a></h3>
+          <div class="stars">⭐ 44,749</div>
+          <p class="blurb">Agentic 视频制作系统：流水线、工具与生产知识 skill。</p>
+          <p class="why"><b>推荐理由：</b>适合探索 AI 辅助剪辑/制片全流程的创作者。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="trend" id="trend">
+      <h2>今日趋势观察</h2>
+      <p>Agent 继续走向多 Agent 协作、长程 harness 与沙箱执行；AI 落地主线仍是 RAG 平台化与高效微调。演示侧 AI 原生 PPT 升温，建站则偏向 Astro + Headless CMS；视频方向同时覆盖课程学习与「代码/Agent 做视频」。</p>
+    </section>
+
+    <footer>
+      数据来源：GitHub Search / Topic（2026-08-03 UTC）。完整报告见
+      <a href="../recommendations/2026-08-03.md">recommendations/2026-08-03.md</a>。
+    </footer>
+  </div>
+</body>
+</html>
