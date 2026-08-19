@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f9cf9" />
+    <meta name="description" content="离线可用的个人日程提醒应用" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>我的提醒</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1>我的提醒</h1>
+        <p class="subtitle">到点通知 · 完全离线 · 数据只保存在你的手机</p>
+      </header>
+
+      <div class="status-bar">
+        <span id="online-chip" class="chip online">● 离线可用</span>
+        <span id="notify-chip" class="chip offline">通知未授权</span>
+      </div>
+
+      <section id="install-banner" class="install-banner">
+        <p>安装到主屏幕后，提醒更稳定，用起来像原生 App。</p>
+        <button id="install-btn" class="btn btn-primary" type="button">安装到手机</button>
+      </section>
+
+      <section class="card">
+        <h2>新建提醒</h2>
+        <form id="reminder-form">
+          <div class="form-row">
+            <label for="title">要做什么</label>
+            <input id="title" name="title" placeholder="例如：吃药、开会、接孩子" required maxlength="80" />
+          </div>
+          <div class="grid-2">
+            <div class="form-row">
+              <label for="date">日期</label>
+              <input id="date" name="date" type="date" required />
+            </div>
+            <div class="form-row">
+              <label for="time">时间</label>
+              <input id="time" name="time" type="time" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="repeat">重复</label>
+            <select id="repeat" name="repeat">
+              <option value="none">只提醒一次</option>
+              <option value="daily">每天</option>
+              <option value="weekly">每周（按所选星期）</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="note">备注（可选）</label>
+            <textarea id="note" name="note" placeholder="补充说明"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">保存提醒</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>我的日程</h2>
+        <div class="tabs">
+          <button class="tab active" type="button" data-filter="today">今天</button>
+          <button class="tab" type="button" data-filter="upcoming">即将到来</button>
+          <button class="tab" type="button" data-filter="all">全部</button>
+        </div>
+        <div id="empty-state" class="empty">还没有提醒，先添加一条吧</div>
+        <div id="reminder-list" class="reminder-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>通知权限</h2>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px;">
+          第一次使用请点下面按钮，允许通知后，到点手机才会响铃弹窗。
+        </p>
+        <button id="enable-notify-btn" class="btn btn-secondary" type="button">开启通知提醒</button>
+      </section>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
