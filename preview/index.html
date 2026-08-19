@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>校助账本 · 语音记账</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #fff;
+      --primary: #07c160;
+      --primary-dark: #06ad56;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #92400e;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .card .label { font-size: 12px; color: var(--muted); }
+    .card .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .card.income .value { color: var(--primary); }
+    .card.escrow .value { color: var(--warn); }
+    section {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    section h2 { font-size: 16px; margin-bottom: 12px; }
+    .voice-area { display: flex; flex-direction: column; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    button:active { transform: scale(.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary.recording { background: var(--danger); animation: pulse 1s infinite; }
+    .btn-secondary { background: #eef2ff; color: #4338ca; }
+    .btn-ghost { background: var(--bg); color: var(--text); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    @keyframes pulse { 50% { opacity: .85; } }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .hint code { background: #e5e7eb; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .preview-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: none;
+    }
+    .preview-box.show { display: block; }
+    .preview-item {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-item label { font-size: 11px; color: var(--muted); display: block; }
+    .preview-item input, .preview-item select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-in { background: #dcfce7; color: #166534; }
+    .tag-out { background: #fee2e2; color: #991b1b; }
+    .empty { text-align: center; color: var(--muted); padding: 24px; font-size: 14px; }
+    .status { font-size: 13px; color: var(--muted); min-height: 20px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-row input { flex: 1; min-width: 140px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    浏览器预览版：语音转文字依赖 Chrome/Edge 等现代浏览器；数据保存在本机，不会上传服务器。完整能力（微信收款同步等）需正式环境。
+  </div>
+
+  <h1>校助账本 · 语音记账</h1>
+  <p class="sub">说话记录每一笔钱，自动整理成表格 · 自己用</p>
+
+  <div class="cards">
+    <div class="card escrow">
+      <div class="label">当前压着货款</div>
+      <div class="value" id="sumEscrow">¥0.00</div>
+    </div>
+    <div class="card income">
+      <div class="label">累计服务费收入</div>
+      <div class="value" id="sumService">¥0.00</div>
+    </div>
+    <div class="card">
+      <div class="label">已付代理佣金</div>
+      <div class="value" id="sumAgent">¥0.00</div>
+    </div>
+    <div class="card">
+      <div class="label">总流水笔数</div>
+      <div class="value" id="sumCount">0</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>🎤 语音 / 文字记账</h2>
+    <div class="voice-area">
+      <div class="btn-row">
+        <button class="btn-primary" id="btnVoice">按住说话（点一下开始）</button>
+        <button class="btn-secondary" id="btnParse">整理成表格</button>
+        <button class="btn-ghost" id="btnClearText">清空输入</button>
+      </div>
+      <div class="status" id="voiceStatus">支持语音识别时，请允许麦克风权限</div>
+      <textarea id="voiceText" placeholder="直接说话，或在这里打字。例如：&#10;0820第一单 iPad，买家小王，意向金30块进账，服务费10块&#10;转卖家780块，付代理张三3块"></textarea>
+      <div class="hint">
+        <strong>怎么说（自然说就行）：</strong><br>
+        · 意向金 / 代收 / 买家付了 → 代收入账<br>
+        · 服务费 / 验货 / 协助 / 代发 → 服务费入账<br>
+        · 转卖家 / 付卖家 → 代付卖家<br>
+        · 退款 / 退买家 → 退买家<br>
+        · 代理 / 佣金 + 人名 → 付代理<br>
+        例：<code>今天0820-02 键盘50块 买家小李 意向金10块 服务费5块</code>
+      </div>
+      <div class="preview-box" id="previewBox">
+        <h2 style="font-size:14px;margin-bottom:8px">确认后写入表格</h2>
+        <div id="previewList"></div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn-primary" id="btnConfirm">确认写入</button>
+          <button class="btn-ghost" id="btnCancelPreview">取消</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>📋 流水表格</h2>
+    <div class="filter-row">
+      <input id="filterText" placeholder="搜索订单号、商品、对方..." />
+      <button class="btn-secondary" id="btnExport">导出 CSV</button>
+      <button class="btn-danger" id="btnClearAll">清空全部数据</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>订单号</th>
+            <th>商品</th>
+            <th>类型</th>
+            <th>金额</th>
+            <th>进/出</th>
+            <th>对方</th>
+            <th>备注</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      <div class="empty" id="emptyTip">暂无记录，用语音说一笔试试</div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = 'campus_ledger_v1';
+    const TYPE_MAP = {
+      escrow_in:   { label: '代收入账', dir: 'in' },
+      service_in:  { label: '服务费入账', dir: 'in' },
+      pay_seller:  { label: '代付卖家', dir: 'out' },
+      refund_buyer:{ label: '退买家', dir: 'out' },
+      agent_out:   { label: '付代理', dir: 'out' },
+      personal:    { label: '个人混用', dir: 'out' },
+    };
+
+    let rows = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let pendingRows = [];
+    let recognition = null;
+    let isRecording = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function todayStr() {
+      const d = new Date();
+      return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function fmt(n) {
+      return '¥' + Number(n).toFixed(2);
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+      render();
+    }
+
+    function nextOrderNo() {
+      const prefix = todayStr().replace('-', '');
+      const todayRows = rows.filter(r => (r.orderNo || '').includes(prefix));
+      const n = todayRows.length + 1;
+      return `${prefix}-${String(n).padStart(2,'0')}`;
+    }
+
+    function summarize() {
+      let escrow = 0, service = 0, agent = 0;
+      rows.forEach(r => {
+        const amt = Number(r.amount) || 0;
+        if (r.type === 'escrow_in') escrow += amt;
+        if (r.type === 'pay_seller' || r.type === 'refund_buyer') escrow -= amt;
+        if (r.type === 'service_in') service += amt;
+        if (r.type === 'agent_out') agent += amt;
+      });
+      $('sumEscrow').textContent = fmt(Math.max(0, escrow));
+      $('sumService').textContent = fmt(service);
+      $('sumAgent').textContent = fmt(agent);
+      $('sumCount').textContent = rows.length;
+    }
+
+    function render() {
+      const q = ($('filterText').value || '').trim().toLowerCase();
+      const body = $('ledgerBody');
+      body.innerHTML = '';
+      const filtered = rows.filter(r => {
+        if (!q) return true;
+        return [r.date, r.orderNo, r.goods, r.party, r.note, TYPE_MAP[r.type]?.label]
+          .join(' ').toLowerCase().includes(q);
+      });
+      $('emptyTip').style.display = filtered.length ? 'none' : 'block';
+      filtered.slice().reverse().forEach((r, idx) => {
+        const realIndex = rows.indexOf(r);
+        const tr = document.createElement('tr');
+        const typeInfo = TYPE_MAP[r.type] || { label: r.type, dir: 'in' };
+        tr.innerHTML = `
+          <td>${r.date || ''}</td>
+          <td>${r.orderNo || ''}</td>
+          <td>${r.goods || '-'}</td>
+          <td>${typeInfo.label}</td>
+          <td>${fmt(r.amount)}</td>
+          <td><span class="tag tag-${typeInfo.dir === 'in' ? 'in' : 'out'}">${typeInfo.dir === 'in' ? '进' : '出'}</span></td>
+          <td>${r.party || '-'}</td>
+          <td>${r.note || '-'}</td>
+          <td><button class="btn-ghost" data-del="${realIndex}" style="padding:4px 10px;font-size:12px">删</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      body.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          if (confirm('删除这条记录？')) {
+            rows.splice(Number(btn.dataset.del), 1);
+            save();
+          }
+        };
+      });
+      summarize();
+    }
+
+    // --- 语音解析 ---
+    function extractOrderNo(text) {
+      const m = text.match(/(\d{4}[-－]?\d{1,2})/) || text.match(/(\d{2}\d{2}[-－]\d{2})/);
+      if (m) return m[1].replace('－', '-');
+      const m2 = text.match(/第([一二三四五六七八九十\d]+)单/);
+      if (m2) return nextOrderNo();
+      return nextOrderNo();
+    }
+
+    function extractGoods(text) {
+      const keys = ['iPad', 'ipad', '平板', '键盘', '耳机', '手机', '显示器', '冰箱', '台灯', '教材', '鼠标', '电脑'];
+      for (const k of keys) {
+        if (text.includes(k)) return k === 'ipad' ? 'iPad' : k;
+      }
+      const m = text.match(/(?:商品|货(?:物)?是?|卖)([^\d，,。；;]{1,10})/);
+      return m ? m[1].trim() : '';
+    }
+
+    function extractParty(text, type) {
+      const m = text.match(/(?:买家|卖家|代理|分给|付给)?([小大]?[王李张刘陈杨黄赵周吴徐孙马朱胡郭何高林罗郑梁][^\d，,。；;\s]{0,2}(?:同学|学长|学姐)?)/);
+      if (type === 'agent_out') {
+        const a = text.match(/代理([^\d，,。；;]{1,6})/) || text.match(/分给([^\d，,。；;]{1,6})/) || text.match(/付给([^\d，,。；;]{1,6})/);
+        if (a) return a[1].trim();
+      }
+      if (m) return m[1];
+      return '';
+    }
+
+    function cnNumToDigit(s) {
+      const map = { 一:1, 二:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10, 二十:20, 三十:30, 五十:50, 一百:100 };
+      if (map[s]) return map[s];
+      return null;
+    }
+
+    function extractAmounts(text) {
+      const results = [];
+      const patterns = [
+        { re: /(意向金|代收|买家付(?:了|我)?|收到(?:了)?)(?:.*?)(?:(\d+(?:\.\d+)?)|([一二三四五六七八九十百千]+))\s*(?:块|元)/g, type: 'escrow_in' },
+        { re: /(服务费|验货(?:费)?|协助(?:费)?|代发(?:费)?)(?:.*?)(?:(\d+(?:\.\d+)?)|([一二三四五六七八九十百千]+))\s*(?:块|元)/g, type: 'service_in' },
+        { re: /(转(?:给)?卖家|付(?:给)?卖家|代付卖家)(?:.*?)(?:(\d+(?:\.\d+)?)|([一二三四五六七八九十百千]+))\s*(?:块|元)/g, type: 'pay_seller' },
+        { re: /(退(?:给)?买家|退款|退意向金)(?:.*?)(?:(\d+(?:\.\d+)?)|([一二三四五六七八九十百千]+))\s*(?:块|元)/g, type: 'refund_buyer' },
+        { re: /(代理|佣金|分给)(?:.*?)(?:(\d+(?:\.\d+)?)|([一二三四五六七八九十百千]+))\s*(?:块|元)/g, type: 'agent_out' },
+      ];
+      patterns.forEach(({ re, type }) => {
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          let amt = m[2] ? parseFloat(m[2]) : cnNumToDigit(m[3]);
+          if (amt && amt > 0) results.push({ type, amount: amt, raw: m[0] });
+        }
+      });
+      // fallback: "30块进账" "10块服务费"
+      const fallback = [
+        { re: /(\d+(?:\.\d+)?)\s*(?:块|元)\s*(?:进账|入账)/g, type: 'escrow_in' },
+        { re: /(\d+(?:\.\d+)?)\s*(?:块|元)\s*服务费/g, type: 'service_in' },
+      ];
+      fallback.forEach(({ re, type }) => {
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          if (!results.some(x => x.type === type && x.amount === parseFloat(m[1]))) {
+            results.push({ type, amount: parseFloat(m[1]), raw: m[0] });
+          }
+        }
+      });
+      return results;
+    }
+
+    function parseVoiceText(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return [];
+      const orderNo = extractOrderNo(trimmed);
+      const goods = extractGoods(trimmed);
+      const date = todayStr();
+      const amounts = extractAmounts(trimmed);
+      if (!amounts.length) {
+        const lone = trimmed.match(/(\d+(?:\.\d+)?)\s*(?:块|元)/);
+        if (lone) {
+          amounts.push({ type: 'escrow_in', amount: parseFloat(lone[1]), raw: lone[0] });
+        }
+      }
+      return amounts.map(a => ({
+        date,
+        orderNo,
+        goods,
+        type: a.type,
+        amount: a.amount,
+        party: extractParty(trimmed, a.type),
+        note: trimmed.slice(0, 40),
+      }));
+    }
+
+    function showPreview(parsed) {
+      pendingRows = parsed;
+      const box = $('previewBox');
+      const list = $('previewList');
+      if (!parsed.length) {
+        box.classList.remove('show');
+        $('voiceStatus').textContent = '没能识别出金额和类型，请按示例再说一次，或直接改文字后点「整理成表格」';
+        return;
+      }
+      list.innerHTML = parsed.map((r, i) => {
+        const opts = Object.entries(TYPE_MAP).map(([k,v]) =>
+          `<option value="${k}" ${k===r.type?'selected':''}>${v.label}</option>`).join('');
+        return `<div class="preview-item" data-i="${i}">
+          <div><label>订单号</label><input data-f="orderNo" value="${r.orderNo}"></div>
+          <div><label>商品</label><input data-f="goods" value="${r.goods}"></div>
+          <div><label>类型</label><select data-f="type">${opts}</select></div>
+          <div><label>金额</label><input data-f="amount" type="number" step="0.01" value="${r.amount}"></div>
+          <div><label>对方</label><input data-f="party" value="${r.party}"></div>
+          <div><label>备注</label><input data-f="note" value="${r.note}"></div>
+        </div>`;
+      }).join('');
+      box.classList.add('show');
+      $('voiceStatus').textContent = `识别到 ${parsed.length} 笔，确认后写入表格`;
+    }
+
+    function collectPreview() {
+      return [...document.querySelectorAll('.preview-item')].map(el => {
+        const i = el.dataset.i;
+        const base = pendingRows[i];
+        const get = (f) => el.querySelector(`[data-f="${f}"]`).value;
+        return {
+          date: base.date,
+          orderNo: get('orderNo'),
+          goods: get('goods'),
+          type: get('type'),
+          amount: parseFloat(get('amount')) || 0,
+          party: get('party'),
+          note: get('note'),
+        };
+      });
+    }
+
+    // --- 语音识别 ---
+    function initSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        $('voiceStatus').textContent = '当前浏览器不支持语音识别，请直接在下方打字';
+        $('btnVoice').disabled = true;
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = 'zh-CN';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      let finalTranscript = '';
+
+      recognition.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalTranscript += t;
+          else interim += t;
+        }
+        $('voiceText').value = finalTranscript + interim;
+      };
+      recognition.onerror = (e) => {
+        $('voiceStatus').textContent = '语音识别出错：' + e.error;
+        stopVoice();
+      };
+      recognition.onend = () => {
+        if (isRecording) recognition.start();
+      };
+    }
+
+    function startVoice() {
+      if (!recognition) return;
+      isRecording = true;
+      $('btnVoice').classList.add('recording');
+      $('btnVoice').textContent = '正在听... 点一下停止';
+      $('voiceStatus').textContent = '请说话';
+      try { recognition.start(); } catch (_) {}
+    }
+
+    function stopVoice() {
+      isRecording = false;
+      $('btnVoice').classList.remove('recording');
+      $('btnVoice').textContent = '按住说话（点一下开始）';
+      $('voiceStatus').textContent = '已停止，点「整理成表格」';
+      if (recognition) try { recognition.stop(); } catch (_) {}
+    }
+
+    // --- 导出 ---
+    function exportCSV() {
+      if (!rows.length) return alert('没有数据');
+      const header = ['日期','订单号','商品','类型','金额','进/出','对方','备注'];
+      const lines = rows.map(r => {
+        const t = TYPE_MAP[r.type] || { label: r.type, dir: 'in' };
+        return [r.date, r.orderNo, r.goods, t.label, r.amount, t.dir === 'in' ? '进' : '出', r.party, r.note]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...lines].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `校助账本_${todayStr()}.csv`;
+      a.click();
+    }
+
+    // --- events ---
+    $('btnVoice').onclick = () => isRecording ? stopVoice() : startVoice();
+    $('btnParse').onclick = () => showPreview(parseVoiceText($('voiceText').value));
+    $('btnClearText').onclick = () => { $('voiceText').value = ''; $('previewBox').classList.remove('show'); };
+    $('btnConfirm').onclick = () => {
+      const data = collectPreview().filter(r => r.amount > 0);
+      rows.push(...data);
+      save();
+      $('previewBox').classList.remove('show');
+      $('voiceText').value = '';
+      $('voiceStatus').textContent = `已写入 ${data.length} 笔`;
+    };
+    $('btnCancelPreview').onclick = () => $('previewBox').classList.remove('show');
+    $('filterText').oninput = render;
+    $('btnExport').onclick = exportCSV;
+    $('btnClearAll').onclick = () => {
+      if (confirm('确定清空全部本地数据？')) { rows = []; save(); }
+    };
+
+    initSpeech();
+    render();
+  </script>
+</body>
+</html>
