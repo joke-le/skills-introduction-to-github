@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我的提醒 · 浏览器预览</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #0f1419;
+        color: #e8edf4;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+      }
+      aside {
+        padding: 24px;
+        background: #1a2332;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      aside h1 {
+        font-size: 1.25rem;
+        margin: 0 0 8px;
+      }
+      aside p, aside li {
+        color: #8b9cb3;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+      aside ul {
+        padding-left: 18px;
+      }
+      .badge {
+        display: inline-block;
+        margin: 12px 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 204, 102, 0.15);
+        color: #ffcc66;
+        font-size: 0.82rem;
+      }
+      .links a {
+        color: #4f9cf9;
+        display: block;
+        margin: 8px 0;
+      }
+      main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(circle at top, #1b2a40 0%, #0f1419 55%);
+      }
+      .phone {
+        width: 390px;
+        max-width: 100%;
+        height: 780px;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 8px solid #111;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        background: #000;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #0f1419;
+      }
+      @media (max-width: 900px) {
+        body {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          border-right: none;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .phone {
+          height: 70vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h1>我的提醒 · 预览</h1>
+      <span class="badge">浏览器预览为 UI/流程模拟；完整能力（通知、离线、安装）需在 Android 手机 Chrome 中使用</span>
+      <p>左侧手机框内是真实应用界面。你可以在这里体验添加提醒、查看列表等流程。</p>
+      <ul>
+        <li>数据保存在浏览器 IndexedDB，刷新不丢失</li>
+        <li>通知功能在桌面浏览器可能受限</li>
+        <li>装到 Android 手机请阅读 README</li>
+      </ul>
+      <div class="links">
+        <a href="../index.html" target="_blank">在新标签打开完整应用</a>
+        <a href="../README.md" target="_blank">查看安装说明 README</a>
+      </div>
+    </aside>
+    <main>
+      <div class="phone">
+        <iframe src="../index.html" title="我的提醒应用预览"></iframe>
+      </div>
+    </main>
+  </body>
+</html>
