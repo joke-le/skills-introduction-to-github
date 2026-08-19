@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>日程管家 · Android 预览</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f1419;
+        --surface: #1a2332;
+        --text: #e8edf4;
+        --muted: #8b9cb3;
+        --accent: #4f9cf9;
+        --ok: #3dd68c;
+        --warn: #ffcc66;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #1b2a40 0%, var(--bg) 55%);
+        color: var(--text);
+        display: grid;
+        grid-template-columns: 340px 1fr;
+      }
+      aside {
+        padding: 24px;
+        background: var(--surface);
+        border-right: 1px solid rgba(255,255,255,.08);
+      }
+      aside h1 { font-size: 1.25rem; margin-bottom: 8px; }
+      aside p, aside li { color: var(--muted); line-height: 1.65; font-size: .92rem; }
+      aside ul { padding-left: 18px; margin-top: 10px; }
+      .badge {
+        display: inline-block;
+        margin: 12px 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255,204,102,.15);
+        color: var(--warn);
+        font-size: .82rem;
+      }
+      a { color: var(--accent); }
+      main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .phone {
+        width: 390px;
+        max-width: 100%;
+        height: 780px;
+        border-radius: 28px;
+        border: 8px solid #111;
+        overflow: hidden;
+        background: var(--bg);
+        box-shadow: 0 24px 80px rgba(0,0,0,.45);
+        display: flex;
+        flex-direction: column;
+      }
+      .status { padding: 10px 16px; font-size: .78rem; color: var(--muted); text-align: center; }
+      .topbar {
+        padding: 18px 16px 8px;
+        background: linear-gradient(180deg, rgba(79,156,249,.12), transparent);
+      }
+      .topbar h2 { font-size: 1.2rem; }
+      .topbar p { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+      .content { flex: 1; overflow: auto; padding: 12px 16px 80px; }
+      .tabs {
+        position: sticky;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: #111827;
+        border-top: 1px solid rgba(255,255,255,.08);
+      }
+      .tab {
+        padding: 10px 4px;
+        text-align: center;
+        font-size: .72rem;
+        color: var(--muted);
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        color: inherit;
+      }
+      .tab.active { color: var(--accent); }
+      .bubble {
+        max-width: 88%;
+        margin: 8px 0;
+        padding: 12px;
+        border-radius: 14px;
+        font-size: .88rem;
+        line-height: 1.5;
+      }
+      .bubble.user { margin-left: auto; background: var(--accent); }
+      .bubble.bot { background: var(--surface); border: 1px solid rgba(255,255,255,.06); }
+      .card {
+        background: var(--surface);
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 10px;
+      }
+      .card h3 { font-size: .95rem; margin-bottom: 8px; }
+      .btn {
+        display: inline-block;
+        margin-top: 10px;
+        margin-right: 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: none;
+        background: var(--accent);
+        color: white;
+        font-size: .82rem;
+        cursor: pointer;
+      }
+      .btn.outline { background: transparent; border: 1px solid rgba(255,255,255,.15); color: var(--text); }
+      .inputbar {
+        display: flex;
+        gap: 8px;
+        padding: 10px 16px;
+        border-top: 1px solid rgba(255,255,255,.08);
+        background: #111827;
+      }
+      .inputbar input {
+        flex: 1;
+        border: 1px solid rgba(255,255,255,.12);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .panel { display: none; }
+      .panel.active { display: block; }
+      @media (max-width: 900px) {
+        body { grid-template-columns: 1fr; }
+        aside { border-right: none; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .phone { height: 72vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h1>日程管家 · 预览</h1>
+      <span class="badge">浏览器预览为 UI/流程模拟；语音、LLM、到点提醒需安装 Android APK</span>
+      <p>这是真实 App 的界面流程模拟，帮助你理解：对话 → 待确认 → 日程 → 设置。</p>
+      <ul>
+        <li>对话：说话/打字描述安排</li>
+        <li>待确认：AI 排程后必须你确认</li>
+        <li>日程：已确认的安排列表</li>
+        <li>设置：DeepSeek API Key、作息偏好</li>
+      </ul>
+      <p style="margin-top:14px">
+        构建说明：<a href="../android-app/README.md">android-app/README.md</a><br />
+        仓库根说明：<a href="../README.md">README.md</a>
+      </p>
+    </aside>
+    <main>
+      <div class="phone">
+        <div class="status">Android 纯本地 · 联网仅用于 LLM</div>
+        <div class="topbar">
+          <h2 id="page-title">对话</h2>
+          <p id="page-sub">说话或打字，确认后才提醒</p>
+        </div>
+        <div class="content">
+          <section class="panel active" id="panel-chat">
+            <div class="bubble bot">你好，我是你的日程管家。你可以说：<br>• 明天下午3点开会<br>• 今天要做：写报告2小时、买菜30分钟</div>
+            <div class="bubble user">今天要做：写报告2小时、买菜30分钟、跑步1小时</div>
+            <div class="bubble bot">建议计划：<br>• 09:00-11:00 写报告<br>• 14:00-14:30 买菜<br>• 18:00-19:00 跑步<br><br>请到「待确认」页确认。</div>
+          </section>
+          <section class="panel" id="panel-plans">
+            <div class="card">
+              <h3>写报告、买菜、跑步</h3>
+              <div>• 09:00-11:00 写报告</div>
+              <div>• 14:00-14:30 买菜</div>
+              <div>• 18:00-19:00 跑步</div>
+              <button class="btn" onclick="alert('真实 App 中会写入本地数据库并注册闹钟')">确认执行</button>
+              <button class="btn outline">丢弃</button>
+            </div>
+          </section>
+          <section class="panel" id="panel-schedule">
+            <div class="card"><h3>写报告</h3><div style="color:var(--muted);font-size:.85rem">今天 09:00</div></div>
+            <div class="card"><h3>买菜</h3><div style="color:var(--muted);font-size:.85rem">今天 14:00</div></div>
+            <div class="card"><h3>跑步</h3><div style="color:var(--muted);font-size:.85rem">今天 18:00</div></div>
+          </section>
+          <section class="panel" id="panel-settings">
+            <div class="card">
+              <h3>DeepSeek API Key</h3>
+              <div style="color:var(--muted);font-size:.85rem">sk-••••••••</div>
+            </div>
+            <div class="card">
+              <h3>作息偏好</h3>
+              <div>起床 7:00 · 睡觉 23:00 · 午休 12:00-13:00</div>
+            </div>
+          </section>
+        </div>
+        <div class="inputbar" id="chat-input">
+          <input placeholder="例如：今天要做写报告2小时" />
+          <button class="btn">发送</button>
+        </div>
+        <nav class="tabs">
+          <button class="tab active" data-tab="chat">对话</button>
+          <button class="tab" data-tab="plans">待确认</button>
+          <button class="tab" data-tab="schedule">日程</button>
+          <button class="tab" data-tab="settings">设置</button>
+        </nav>
+      </div>
+    </main>
+    <script>
+      const titles = {
+        chat: ["对话", "说话或打字，确认后才提醒"],
+        plans: ["待确认", "确认后才会到点提醒"],
+        schedule: ["我的日程", "已确认的安排"],
+        settings: ["设置", "API Key 与作息偏好"]
+      };
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          tab.classList.add("active");
+          const key = tab.dataset.tab;
+          document.getElementById("panel-" + key).classList.add("active");
+          document.getElementById("page-title").textContent = titles[key][0];
+          document.getElementById("page-sub").textContent = titles[key][1];
+          document.getElementById("chat-input").style.display = key === "chat" ? "flex" : "none";
+        });
+      });
+    </script>
+  </body>
+</html>
