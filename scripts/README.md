@@ -1,33 +1,47 @@
 # 下载工具说明
 
-## 一键下载 Android Studio（Windows）
+## 提示「无法访问」怎么办？
 
-我无法远程操作你的电脑，但项目里提供了**自动下载脚本**，双击即可从 Google 官方下载安装包。
+Google 下载域名 `redirector.gvt1.com` 在国内经常被墙或被 hosts/广告拦截软件屏蔽。
 
-### 用法
+### 优先试这 3 个办法
 
-1. 从 GitHub 下载本项目 ZIP 并解压  
-2. 进入 **`scripts`** 文件夹  
-3. **双击** **`下载Android Studio.bat`**  
-4. 等待下载完成（约 1.5 GB，保存到「下载」文件夹）  
-5. 按提示双击 `.exe` 安装
+#### 办法 1：国内 Google 开发者站（最推荐）
 
-### 或手动运行 PowerShell
+浏览器打开：**https://developer.android.google.cn/studio**
 
-```powershell
-cd scripts
-Set-ExecutionPolicy -Scope Process Bypass
-.\download-android-studio.ps1
-```
+1. 点 **「下载 Android Studio」**
+2. 勾选同意条款
+3. 再点下载
 
-### 官方直链（可复制到浏览器/下载工具）
+#### 办法 2：检查 hosts 文件
 
-```
-https://redirector.gvt1.com/edgedl/android/studio/install/2026.1.3.8/android-studio-quail3-patch1-windows.exe
-```
+1. 以**管理员**打开记事本
+2. 打开：`C:\Windows\System32\drivers\etc\hosts`
+3. 删除含有以下内容的行：
+   - `redirector.gvt1.com`
+   - `dl.google.com`
+4. 保存后重试下载
 
-### 下载失败？
+#### 办法 3：不装 Android Studio，直接下 APK
 
-- 检查网络；国内可试 VPN 或换时段
-- 若提示 `redirector.gvt1.com` 无法访问，检查 `C:\Windows\System32\drivers\etc\hosts` 是否屏蔽了该域名
-- 备用：打开 [https://developer.android.google.cn/studio](https://developer.android.google.cn/studio) 手动下载
+项目已配置 GitHub Actions 自动构建 APK：
+
+1. 打开仓库 **Actions** 页
+2. 选择 **Build Android APK** 工作流
+3. 进入最新一次成功运行 → **Artifacts** → 下载 `schedule-butler-apk`
+4. 解压得到 `app-debug.apk`，传到手机安装
+
+---
+
+## 一键下载脚本
+
+双击 **`下载Android Studio.bat`**，会自动尝试多个下载源；全部失败时会自动打开国内下载页。
+
+### 官方 / 备用直链
+
+| 来源 | 链接 |
+|------|------|
+| 国内下载页 | https://developer.android.google.cn/studio |
+| 工具站 | https://www.androiddevtools.cn |
+| 旧版直链（有时更稳） | https://dl.google.com/dl/android/studio/install/2024.2.1.12/android-studio-2024.2.1.12-windows.exe |
